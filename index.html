@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#f59e0b">
+    <meta name="color-scheme" content="dark light">
     <link rel="manifest" href="manifest.json">
     <title>Tập đoàn VIETKING - Hệ Sinh Thái Dịch Vụ Đẳng Cấp</title>
     <!-- Tailwind CSS -->
@@ -92,8 +93,8 @@
                 min-height: 42px;
             }
             .glass-card, .glass-nav {
-                backdrop-filter: blur(20px) saturate(150%);
-                -webkit-backdrop-filter: blur(20px) saturate(150%);
+                backdrop-filter: blur(26px) saturate(180%) !important;
+     -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
             }
             .glass-card::before,
             .glass-nav::before,
@@ -3502,9 +3503,7 @@
             calcShipping();
             syncMaintenanceFromStorage();
             startCustomerCloudSync();
-            // Tự động kiểm tra bản cập nhật trực tiếp từ mạch BW16-Kit nếu đã biết IP
-            checkOtaUpdateFromBW16();
-
+            // Tự động kiểm tra bản cập nhật trực tiếp từ mạch BW16-Kit nếu đã biết I
             setInterval(() => {
                 if (document.hidden) return;
                 syncStaffDirectChatFromShared();
