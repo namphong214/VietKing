@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#f59e0b">
+    <link rel="manifest" href="manifest.json">
     <title>Tập đoàn VIETKING - Hệ Sinh Thái Dịch Vụ Đẳng Cấp</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -28,6 +30,11 @@
     <script>
         // Kiểm tra khóa bảo trì ngay lập tức trước khi render body (chống khách F5/Reset trang)
         (function() {
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('./sw.js').catch(() => {});
+                });
+            }
             try {
                 let locked = false;
                 if (window.top && window.top.__VK_MAINTENANCE_STATE__) {
@@ -1651,6 +1658,7 @@
         const DELETED_VOUCHERS_STORAGE_KEY = 'vietking_deleted_vouchers_v1';
         const OTA_UPDATE_STORAGE_KEY = 'vietking_ota_update_v1';
         const BW16_OTA_URL_KEY = 'vietking_bw16_ota_url_v1';
+        const NETLIFY_OTA_URL = 'https://vietkingxinchao.pages.dev/';
         const CLOUD_SYNC_TOPIC = 'vietking_live_sync_namphong_2026';
         const CLOUD_SYNC_URL = 'https://ntfy.sh/' + CLOUD_SYNC_TOPIC;
         const CLIENT_SESSION_ID = 'CLI-' + Math.random().toString(36).slice(2, 9);
@@ -2391,9 +2399,8 @@
         function checkOtaUpdateFromBW16() {
             try {
                 const savedUrl = localStorage.getItem(BW16_OTA_URL_KEY);
-                if (savedUrl && savedUrl.trim()) {
-                    fetchOtaFromBw16(savedUrl.trim());
-                }
+                const targetUrl = (savedUrl && savedUrl.trim()) ? savedUrl.trim() : NETLIFY_OTA_URL;
+                fetchOtaFromBw16(targetUrl);
             } catch (e) {}
         }
 
