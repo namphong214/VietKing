@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>VIETKING Staff Portal - Hệ Thống Quản Trị Nhân Viên</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(40px) saturate(150%);
+            -webkit-backdrop-filter: blur(40px) saturate(150%);
+        }
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(40px) saturate(150%);
+            -webkit-backdrop-filter: blur(40px) saturate(150%);
+        }
+        .glass-nav {
+            position: relative;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(40px) saturate(150%);
+            -webkit-backdrop-filter: blur(40px) saturate(150%);
+            border-color: rgba(255, 255, 255, 0.65) !important;
+            box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.16), inset 0 1px 0 0 rgba(255, 255, 255, 0.75);
+        }
+        .dark .glass-nav {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(40px) saturate(150%);
+            -webkit-backdrop-filter: blur(40px) saturate(150%);
+            border-color: rgba(255, 255, 255, 0.14) !important;
+            box-shadow: 0 18px 40px -12px rgba(2, 6, 23, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+        }
+        .glass-nav::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 2rem;
+            right: 2rem;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #fbbf24, transparent);
+            pointer-events: none;
+        }
+        @keyframes pageFade {
+            0% { opacity: 0; transform: translateY(-12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes staffToastSlideDown {
+            0% { opacity: 0; transform: translate3d(0, -125%, 0) scale(0.92); }
+            72% { opacity: 1; transform: translate3d(0, 5px, 0) scale(1.012); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes staffToastSlideUp {
+            0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+            100% { opacity: 0; transform: translate3d(0, -135%, 0) scale(0.9); }
+        }
+        @keyframes staffToastProgress {
+            0% { transform: scaleX(1); transform-origin: left; }
+            100% { transform: scaleX(0); transform-origin: left; }
+        }
+        .staff-toast-enter {
+            animation: staffToastSlideDown 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .staff-toast-exit {
+            animation: staffToastSlideUp 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+        }
+        .page-transition {
+            animation: pageFade 0.28s ease-out forwards;
+        }
+        .smooth-scroll-box {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+        }
+        @media (max-width: 640px) {
+            input[type="text"], input[type="url"], textarea { font-size: 16px !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-[100dvh] flex flex-col">
+
+    <!-- HEADER NHÂN VIÊN -->
+    <header class="sticky top-3 z-40 max-w-7xl mx-auto px-3 sm:px-6 w-full">
+        <div class="glass-nav border border-amber-500/35 rounded-3xl px-4 py-2.5 flex items-center justify-between gap-2 shadow-2xl">
+            <div class="flex items-center gap-2.5 shrink-0">
+                <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-300 text-slate-950 flex items-center justify-center font-black text-base shadow-lg shadow-amber-500/30 shrink-0">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <div class="shrink-0">
+                    <div class="flex items-center gap-1.5 whitespace-nowrap">
+                        <span class="font-black text-sm tracking-wide">VIETKING STAFF</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-extrabold whitespace-nowrap">NV. Do Nam Phong</span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 whitespace-nowrap">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                        <span id="bw16HeaderStatus">Cloud &amp; Trạm BW16-Kit Sẵn Sàng</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menu Desktop -->
+            <nav class="hidden lg:flex items-center gap-1 bg-slate-200/90 dark:bg-slate-900/95 p-1 rounded-2xl border border-slate-300/60 dark:border-white/10 shrink-0">
+                <button onclick="switchStaffTab('dashboard')" id="tab-dashboard" class="staff-tab-btn px-3 py-1.5 rounded-xl text-xs xl:text-sm font-bold bg-amber-500 text-slate-950 shadow-md transition active:scale-95 flex items-center gap-1.5 whitespace-nowrap">
+                    <span>Tổng Quan</span>
+                </button>
+                <button onclick="switchStaffTab('orders')" id="tab-orders" class="staff-tab-btn px-3 py-1.5 rounded-xl text-xs xl:text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-300/50 dark:hover:bg-slate-700/50 transition active:scale-95 flex items-center gap-1.5 whitespace-nowrap">
+                    <span>Đơn Hàng</span>
+                    <span id="orderBadge" class="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[10px] font-black">0</span>
+                </button>
+                <button onclick="switchStaffTab('chat')" id="tab-chat" class="staff-tab-btn px-3 py-1.5 rounded-xl text-xs xl:text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-300/50 dark:hover:bg-slate-700/50 transition active:scale-95 flex items-center gap-1.5 whitespace-nowrap">
+                    <span>Chat Khách</span>
+                    <span id="chatBadge" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                </button>
+                <button onclick="switchStaffTab('vouchers')" id="tab-vouchers" class="staff-tab-btn px-3 py-1.5 rounded-xl text-xs xl:text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-300/50 dark:hover:bg-slate-700/50 transition active:scale-95 flex items-center gap-1.5 whitespace-nowrap">
+                    <span>Voucher</span>
+                    <span id="staffVoucherBadge" class="px-1.5 py-0.5 rounded-full bg-purple-500/20 text-purple-400 text-[10px] font-black">0/8</span>
+                </button>
+                <button onclick="switchStaffTab('video')" id="tab-video" class="staff-tab-btn px-3 py-1.5 rounded-xl text-xs xl:text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-300/50 dark:hover:bg-slate-700/50 transition active:scale-95 flex items-center gap-1.5 whitespace-nowrap">
+                    <span>Video HD</span>
+                </button>
+            </nav>
+
+            <!-- Cụm nút Mở Bản Khách, Bảo trì & Sáng/Tối -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openLinkedCustomerApp()" class="px-3 py-2 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-400 text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap transition active:scale-95" title="Mở và đồng bộ trực tiếp Bản Khách">
+                    <i class="fa-solid fa-up-right-from-square"></i>
+                    <span class="hidden sm:inline">Bản Khách</span>
+                </button>
+                <button id="maintenanceToggleBtn" onclick="toggleMaintenanceMode()" class="px-3 py-2 rounded-2xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap transition active:scale-95">
+                    <i class="fa-solid fa-screwdriver-wrench text-amber-500"></i>
+                    <span id="maintenanceBtnLabel">Bảo Trì: TẮT</span>
+                </button>
+                <button onclick="toggleStaffTheme()" class="w-9 h-9 rounded-full glass-card border border-slate-300/60 dark:border-slate-700 flex items-center justify-center text-amber-500 shrink-0 transition active:scale-90">
+                    <i id="staffThemeIcon" class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu trên điện thoại / máy tính bảng -->
+        <div class="flex lg:hidden items-center justify-between gap-1 mt-2 p-1.5 glass-nav rounded-3xl border border-amber-500/30 shadow-lg">
+            <button onclick="switchStaffTab('dashboard')" id="m-tab-dashboard" class="flex-1 py-2.5 px-1 rounded-2xl text-[11px] sm:text-xs font-bold bg-amber-500 text-slate-950 truncate">Tổng Quan</button>
+            <button onclick="switchStaffTab('orders')" id="m-tab-orders" class="flex-1 py-2.5 px-1 rounded-2xl text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 truncate">Đơn (<span id="mOrderBadge">0</span>)</button>
+            <button onclick="switchStaffTab('chat')" id="m-tab-chat" class="flex-1 py-2.5 px-1 rounded-2xl text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 truncate">Chat</button>
+            <button onclick="switchStaffTab('vouchers')" id="m-tab-vouchers" class="flex-1 py-2.5 px-1 rounded-2xl text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 truncate">Voucher</button>
+            <button onclick="switchStaffTab('video')" id="m-tab-video" class="flex-1 py-2.5 px-1 rounded-2xl text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 truncate">Video</button>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl mx-auto px-3 sm:px-6 py-6 w-full">
+
+        <!-- ================= TAB 1: TỔNG QUAN HỆ THỐNG ================= -->
+        <section id="view-dashboard" class="staff-view space-y-6 page-transition">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card border border-amber-500/35 rounded-3xl p-5 shadow-lg">
+                    <div class="text-xs font-bold text-slate-500 uppercase">Tổng Đơn Nhận</div>
+                    <div id="statTotalOrders" class="text-3xl font-black text-slate-900 dark:text-white mt-2">0</div>
+                    <div class="text-xs text-amber-500 font-semibold mt-1">Đồng bộ Cloud &amp; BW16-Kit</div>
+                </div>
+                <div class="glass-card border border-emerald-500/35 rounded-3xl p-5 shadow-lg">
+                    <div class="text-xs font-bold text-slate-500 uppercase">Đơn Đã Duyệt</div>
+                    <div id="statApprovedOrders" class="text-3xl font-black text-emerald-500 mt-2">0</div>
+                    <div class="text-xs text-slate-400 mt-1">Đã xác nhận phục vụ khách</div>
+                </div>
+                <div class="glass-card border border-purple-500/35 rounded-3xl p-5 shadow-lg">
+                    <div class="text-xs font-bold text-slate-500 uppercase">Voucher Đang Mở</div>
+                    <div id="statUnlockedVouchers" class="text-3xl font-black text-purple-400 mt-2">0 / 8</div>
+                    <div class="text-xs text-slate-400 mt-1">Cấp quyền cho máy khách</div>
+                </div>
+                <div class="glass-card border border-sky-500/35 rounded-3xl p-5 shadow-lg">
+                    <div class="text-xs font-bold text-slate-500 uppercase">Trạm Phần Cứng</div>
+                    <div id="statBw16Box" class="text-lg font-black text-sky-400 mt-2">BW16-Kit RTL8720DN</div>
+                    <div id="statBw16Detail" class="text-xs text-emerald-400 font-semibold mt-1">Sẵn sàng nhận tín hiệu</div>
+                </div>
+            </div>
+
+            <!-- Lối tắt nhanh -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="glass-card border border-slate-300/60 dark:border-slate-800 rounded-3xl p-6 shadow-xl flex flex-col justify-between gap-4">
+                    <div>
+                        <h3 class="text-lg font-black flex items-center gap-2 text-amber-500">
+                            <i class="fa-solid fa-ticket"></i> Quản Lý Kho Voucher
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+                            Mở khóa hoặc tạo mới mã giảm giá MoneyKing, MassageKing, DeliveryKing cho khách hàng dùng ngay.
+                        </p>
+                    </div>
+                    <button onclick="switchStaffTab('vouchers')" class="w-full py-3 rounded-2xl bg-purple-500 hover:bg-purple-600 text-white font-extrabold text-sm transition active:scale-95">
+                        Mở Kho Voucher
+                    </button>
+                </div>
+
+                <div class="glass-card border border-slate-300/60 dark:border-slate-800 rounded-3xl p-6 shadow-xl flex flex-col justify-between gap-4">
+                    <div>
+                        <h3 class="text-lg font-black flex items-center gap-2 text-emerald-500">
+                            <i class="fa-solid fa-comments"></i> Phản Hồi Tin Nhắn
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+                            Trò chuyện trực tiếp thời gian thực với khách hàng đang kết nối ở mục Hỗ Trợ Trực Tuyến.
+                        </p>
+                    </div>
+                    <button onclick="switchStaffTab('chat')" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-sm transition active:scale-95">
+                        Vào Khung Chat Khách
+                    </button>
+                </div>
+
+                <div class="glass-card border border-slate-300/60 dark:border-slate-800 rounded-3xl p-6 shadow-xl flex flex-col justify-between gap-4">
+                    <div>
+                        <h3 class="text-lg font-black flex items-center gap-2 text-sky-400">
+                            <i class="fa-solid fa-film"></i> Phát Hành Video Hướng Dẫn
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+                            Tải video MP4 lên để tự động đẩy sang mục <strong>Hướng dẫn sử dụng</strong> trên máy khách.
+                        </p>
+                    </div>
+                    <button onclick="switchStaffTab('video')" class="w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-slate-950 font-extrabold text-sm transition active:scale-95">
+                        Tải Video Hướng Dẫn
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: DANH SÁCH ĐƠN HÀNG ================= -->
+        <section id="view-orders" class="staff-view hidden space-y-5 page-transition">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black flex items-center gap-2">
+                        <i class="fa-solid fa-receipt text-amber-500"></i> Đơn Hàng Từ Khách Hàng
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Bấm Duyệt hoặc Từ chối để cập nhật thẳng về máy khách.</p>
+                </div>
+                <button onclick="clearResolvedStaffOrders()" class="px-4 py-2 rounded-2xl bg-slate-200/80 dark:bg-slate-800 text-xs font-bold hover:text-rose-400 transition">
+                    Xóa đơn đã xử lý
+                </button>
+            </div>
+            <div id="staffOrdersContainer" class="space-y-3"></div>
+        </section>
+
+        <!-- ================= TAB 3: CHAT TRỰC TIẾP VỚI KHÁCH HÀNG ================= -->
+        <section id="view-chat" class="staff-view hidden space-y-4 page-transition">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black flex items-center gap-2">
+                        <i class="fa-solid fa-headset text-emerald-500"></i> Chat Trực Tiếp Với Khách Hàng
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tin nhắn đồng bộ tức thì sang kênh NV. Do Nam Phong của khách.</p>
+                </div>
+                <button onclick="clearStaffChatHistory()" class="px-3.5 py-2 rounded-2xl bg-rose-500/15 text-rose-400 text-xs font-bold hover:bg-rose-500/25 transition">
+                    Xóa lịch sử chat
+                </button>
+            </div>
+
+            <div id="staffChatPane" class="glass-card border border-emerald-500/35 rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[66dvh] min-h-[280px] sm:h-[540px]">
+                <div id="staffChatMessagesBox" class="flex-1 p-4 sm:p-6 overflow-y-auto space-y-3 smooth-scroll-box"></div>
+
+                <!-- Câu trả lời nhanh của Nhân Viên -->
+                <div class="staff-quick-bar px-4 py-2.5 border-t border-slate-300/40 dark:border-slate-800 bg-slate-200/50 dark:bg-slate-900/60 flex items-center gap-2 overflow-x-auto">
+                    <span class="text-xs text-slate-500 font-semibold shrink-0">Trả lời nhanh:</span>
+                    <button type="button" onclick="sendStaffQuickReply('Chào quý khách! NV. Do Nam Phong đã tiếp nhận yêu cầu của bạn rồi ạ.')" class="px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold shrink-0">Chào đón khách</button>
+                    <button type="button" onclick="sendStaffQuickReply('Mình đã mở khóa Voucher trong Kho Voucher cho bạn rồi nhé, bạn vào chọn dùng ngay nha!')" class="px-3 py-1.5 rounded-full bg-purple-500/15 text-purple-400 border border-purple-500/30 text-xs font-bold shrink-0">Báo đã mở Voucher</button>
+                    <button type="button" onclick="sendStaffQuickReply('Đơn hàng của quý khách đã được duyệt, nhân viên đang xử lý ngay ạ!')" class="px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 text-xs font-bold shrink-0">Báo đã duyệt đơn</button>
+                </div>
+
+                <form onsubmit="sendStaffChatMessage(event)" class="p-3 sm:p-4 border-t border-slate-300/60 dark:border-slate-800 bg-white/85 dark:bg-slate-950/90 flex items-center gap-2.5 shrink-0">
+                    <input type="text" id="staffChatInput" placeholder="Nhập tin nhắn trả lời khách hàng..." autocomplete="off" class="flex-1 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-full px-5 py-3 text-sm focus:outline-none focus:border-emerald-500">
+                    <button type="submit" class="w-11 h-11 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold flex items-center justify-center shadow-lg transition active:scale-90 shrink-0">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: QUẢN LÝ & MỞ KHÓA KHO VOUCHER CHO KHÁCH ================= -->
+        <section id="view-vouchers" class="staff-view hidden space-y-5 page-transition">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black flex items-center gap-2.5">
+                        <i class="fa-solid fa-ticket text-purple-400"></i> Cấp Quyền Mở Khóa Kho Voucher
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        Mặc định toàn bộ Voucher của khách đều bị khóa. Nhân viên bấm <strong>Mở Khóa</strong> để cho phép khách chọn dùng ngay lập tức.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="setAllStaffVouchers(true)" class="px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold transition active:scale-95">
+                        <i class="fa-solid fa-lock-open mr-1"></i> Mở khóa tất cả
+                    </button>
+                    <button onclick="setAllStaffVouchers(false)" class="px-4 py-2.5 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-500 text-xs font-bold transition active:scale-95">
+                        <i class="fa-solid fa-lock mr-1"></i> Khóa tất cả
+                    </button>
+                </div>
+            </div>
+
+            <!-- Form Nhân Viên tự tạo Voucher riêng -->
+            <div class="glass-card border border-purple-500/40 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-purple-400 flex items-center gap-2">
+                            <i class="fa-solid fa-plus-circle"></i> Tạo Voucher Riêng Cho Khách Hàng
+                        </h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                            Tạo mã mới hoặc xóa voucher cũ để đổi voucher khác cho khách sử dụng ngay.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="restoreDefaultStaffVouchers()" class="px-3.5 py-2 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-400 text-xs font-extrabold transition active:scale-95">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Khôi phục mặc định
+                        </button>
+                    </div>
+                </div>
+                <form onsubmit="createCustomStaffVoucher(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <input type="text" id="newVoucherCode" required placeholder="Mã (VD: VIP2026)" class="bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-2.5 text-sm font-mono font-bold uppercase focus:outline-none focus:border-purple-500">
+                    <select id="newVoucherService" class="bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-2xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-purple-500">
+                        <option value="Tất cả dịch vụ">Tất cả dịch vụ</option>
+                        <option value="MoneyKing">MoneyKing</option>
+                        <option value="MassageKing">MassageKing</option>
+                        <option value="DeliveryKing">DeliveryKing</option>
+                    </select>
+                    <select id="newVoucherType" class="bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-2xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-purple-500">
+                        <option value="fixed">Giảm tiền (VNĐ)</option>
+                        <option value="percent">Giảm phần trăm (%)</option>
+                    </select>
+                    <input type="number" id="newVoucherValue" required min="1" placeholder="Giá trị (VD: 15000 hoặc 15)" class="bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-2.5 text-sm font-bold focus:outline-none focus:border-purple-500">
+                    <button type="submit" class="py-2.5 px-4 rounded-2xl bg-purple-500 hover:bg-purple-600 text-white font-extrabold text-sm transition active:scale-95 shadow-lg shadow-purple-500/25">
+                        <i class="fa-solid fa-paper-plane mr-1"></i> Thêm Voucher
+                    </button>
+                    <input type="text" id="newVoucherTitle" required placeholder="Tên ưu đãi (VD: Quà tặng riêng của NV. Do Nam Phong)" class="sm:col-span-2 lg:col-span-3 bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:border-purple-500">
+                    <input type="text" id="newVoucherDesc" placeholder="Mô tả điều kiện (không bắt buộc)..." class="sm:col-span-2 lg:col-span-2 bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:border-purple-500">
+                </form>
+            </div>
+
+            <div id="staffVoucherGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ================= TAB 5: UPLOAD & ĐỒNG BỘ VIDEO HƯỚNG DẪN SANG BẢN KHÁCH ================= -->
+        <section id="view-video" class="staff-view hidden space-y-5 page-transition">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black flex items-center gap-2.5">
+                        <i class="fa-solid fa-film text-sky-400"></i> Video Hướng Dẫn Sử Dụng (Đồng Bộ Sang Khách)
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        Nhân viên tải file video MP4 lên hoặc dán link tại đây, video sẽ tự động chuyển sang mục <strong>Hướng dẫn sử dụng</strong> trên máy khách.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Cột trái: Upload file / Nhập link -->
+                <div class="lg:col-span-5 glass-card border border-sky-500/40 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4 h-fit">
+                    <h3 class="text-base sm:text-lg font-black text-sky-400 flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Tải Video Lên Hệ Thống
+                    </h3>
+
+                    <label class="block w-full p-6 rounded-3xl border-2 border-dashed border-amber-500/50 hover:border-amber-400 bg-amber-500/5 hover:bg-amber-500/10 text-center cursor-pointer transition">
+                        <div class="w-12 h-12 mx-auto mb-2.5 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-file-video"></i>
+                        </div>
+                        <div class="font-extrabold text-sm text-slate-900 dark:text-white">Chọn file Video (.mp4) từ máy</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Ví dụ: Huong dan dung VietKing.mp4</div>
+                        <input type="file" id="staffGuideVideoFileInput" accept="video/*" onchange="handleStaffUploadGuideVideo(event)" class="hidden">
+                    </label>
+
+                    <div class="relative flex items-center py-1">
+                        <div class="flex-grow border-t border-slate-300/40 dark:border-slate-700/60"></div>
+                        <span class="px-3 text-[11px] font-bold text-slate-400 uppercase">Hoặc dùng Link Video Online (Đồng bộ mọi máy)</span>
+                        <div class="flex-grow border-t border-slate-300/40 dark:border-slate-700/60"></div>
+                    </div>
+
+                    <form onsubmit="handleStaffSaveGuideVideoUrl(event)" class="space-y-3">
+                        <input type="url" id="staffGuideVideoUrlInput" required placeholder="Dán link video .mp4 trực tiếp (Cloudinary, Drive, Catbox...)" class="w-full bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:border-sky-500">
+                        <button type="submit" class="w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-slate-950 font-extrabold text-xs sm:text-sm transition active:scale-95 shadow-lg shadow-sky-500/25">
+                            <i class="fa-solid fa-paper-plane mr-1"></i> Phát Hành Video Sang Bản Khách
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Cột phải: Xem trước video đang phát hành -->
+                <div class="lg:col-span-7 glass-card border border-slate-300/70 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-circle-play text-emerald-400"></i> Xem Trước Video Đang Gửi Cho Khách
+                        </span>
+                        <span id="staffGuideVideoBadge" class="px-3 py-1 rounded-full bg-slate-500/20 text-slate-400 text-[11px] font-extrabold">Chưa có video</span>
+                    </div>
+                    <div class="rounded-2xl overflow-hidden bg-black border border-slate-800">
+                        <video id="staffGuidePreviewVideo" controls playsinline preload="metadata" class="w-full aspect-video max-h-[380px] object-contain bg-black"></video>
+                    </div>
+                    <p id="staffGuideVideoNote" class="text-xs text-slate-500 dark:text-slate-400">
+                        Khi bạn tải file hoặc lưu link ở bên trái, khách mở mục <strong>Hướng dẫn sử dụng</strong> sẽ thấy ngay video này mà không cần tự upload.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const CHAT_STORAGE_KEY = 'vietking_shared_chat_v2';
+        const ORDERS_STORAGE_KEY = 'vietking_live_orders_v1';
+        const ORDER_DECISIONS_KEY = 'vietking_order_decisions_v1';
+        const MAINTENANCE_STORAGE_KEY = 'vietking_maintenance_mode_v1';
+        const VOUCHER_UNLOCK_STORAGE_KEY = 'vietking_unlocked_vouchers_v1';
+        const CUSTOM_VOUCHERS_STORAGE_KEY = 'vietking_custom_vouchers_v1';
+        const DELETED_VOUCHERS_STORAGE_KEY = 'vietking_deleted_vouchers_v1';
+        const GUIDE_VIDEO_STORAGE_KEY = 'vietking_guide_video_payload_v2';
+        const CLOUD_SYNC_TOPIC = 'vietking_live_sync_namphong_2026';
+        const CLOUD_SYNC_URL = 'https://ntfy.sh/' + CLOUD_SYNC_TOPIC;
+        const STAFF_SESSION_ID = 'STF-' + Math.random().toString(36).slice(2, 9);
+
+        let isMaintenanceOn = false;
+        let staffOrdersList = [];
+        let staffChatList = [];
+        let staffUnlockedVouchers = new Set();
+        let customStaffVouchers = [];
+        let deletedVoucherIds = new Set();
+        let processedCloudIds = new Set();
+        let lastMeetStaffId = '';
+        let staffBcChannel = null;
+        let linkedCustomerWin = null;
+        let staffPreviewObjUrl = null;
+
+        const STAFF_VOUCHER_CATALOG = [
+            { id: 'VK-MK-50K', code: 'MONEYKING50', service: 'MoneyKing', title: 'Giảm trực tiếp 50.000đ khoản vay', desc: 'Áp dụng cho hợp đồng giải ngân từ 500.000đ trở lên.' },
+            { id: 'VK-MK-10PCT', code: 'KINGVIP10', service: 'MoneyKing', title: 'Ưu đãi 10% tổng thanh toán vay', desc: 'Dành riêng cho khách hàng thân thiết Tập đoàn VIETKING.' },
+            { id: 'VK-MS-10K', code: 'SPAHOANGGIA', service: 'MassageKing', title: 'Giảm ngay 10.000đ gói Spa', desc: 'Áp dụng cho các gói Pro, Super & ULTRA.' },
+            { id: 'VK-MS-20PCT', code: 'ULTRA20', service: 'MassageKing', title: 'Giảm 20% liệu trình MassageKing', desc: 'Ưu đãi đặc quyền thư giãn toàn thân & cộng thêm thời gian.' },
+            { id: 'VK-MS-5K', code: 'RELAX5K', service: 'MassageKing', title: 'Trợ giá 5.000đ mọi gói Massage', desc: 'Áp dụng cho tất cả các gói Basic, Pro, Super & ULTRA.' },
+            { id: 'VK-DL-5K', code: 'SHIPHOATOC', service: 'DeliveryKing', title: 'Giảm 5.000đ phí giao hàng hỏa tốc', desc: 'Áp dụng cho đơn xe đạp nội thành mọi khoảng cách.' },
+            { id: 'VK-DL-15PCT', code: 'DELIVERY15', service: 'DeliveryKing', title: 'Giảm 15% tổng cước DeliveryKing', desc: 'Tiết kiệm tối đa khi vận chuyển hàng trung và hàng lớn.' },
+            { id: 'VK-ALL-10K', code: 'VIETKINGCEO', service: 'Tất cả dịch vụ', title: 'Đặc quyền CEO: Giảm 10.000đ toàn sàn', desc: 'Dùng được cho cả MoneyKing, MassageKing & DeliveryKing.' }
+        ];
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getTimeNow() {
+            return new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function showStaffToast(title, msg) {
+            const old = document.getElementById('vkStaffToastWrapper');
+            if (old) old.remove();
+
+            const wrapper = document.createElement('div');
+            wrapper.id = 'vkStaffToastWrapper';
+            wrapper.className = 'fixed top-4 inset-x-0 z-[90] flex justify-center px-3 sm:px-4 pointer-events-none';
+
+            const el = document.createElement('div');
+            el.className = 'staff-toast-enter pointer-events-auto relative w-full max-w-xl bg-white/55 dark:bg-slate-900/60 backdrop-blur-2xl backdrop-saturate-150 text-slate-900 dark:text-white border border-amber-500/60 rounded-2xl px-5 py-4 shadow-2xl overflow-hidden cursor-pointer';
+            el.innerHTML = `
+                <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-black text-xs sm:text-sm text-amber-500 dark:text-amber-400 truncate">${escapeHTML(title)}</span>
+                            <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 shrink-0">VIETKING</span>
+                        </div>
+                        <p class="text-xs text-slate-700 dark:text-slate-200 mt-0.5 leading-relaxed">${escapeHTML(msg)}</p>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-amber-500" style="animation: staffToastProgress 4.2s linear forwards;"></div>
+            `;
+
+            const closeToast = () => {
+                if (!wrapper.parentNode) return;
+                el.classList.remove('staff-toast-enter');
+                el.classList.add('staff-toast-exit');
+                setTimeout(() => wrapper.remove(), 280);
+            };
+
+            el.onclick = closeToast;
+            wrapper.appendChild(el);
+            document.body.appendChild(wrapper);
+            setTimeout(closeToast, 4200);
+        }
+
+        function toggleStaffTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('staffThemeIcon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                if (icon) icon.className = 'fa-solid fa-sun';
+            } else {
+                html.classList.add('dark');
+                if (icon) icon.className = 'fa-solid fa-moon';
+            }
+        }
+
+        function switchStaffTab(tabId) {
+            document.querySelectorAll('.staff-view').forEach(v => v.classList.add('hidden'));
+            const target = document.getElementById('view-' + tabId);
+            if (target) target.classList.remove('hidden');
+
+            ['dashboard', 'orders', 'chat', 'vouchers', 'video'].forEach(id => {
+                const btn = document.getElementById('tab-' + id);
+                if (btn) {
+                    btn.className = (id === tabId)
+                        ? 'staff-tab-btn px-3 py-1.5 rounded-xl text-xs xl:text-sm font-bold bg-amber-500 text-slate-950 shadow-md transition active:scale-95 flex items-center gap-1.5 whitespace-nowrap'
+                        : 'staff-tab-btn px-3 py-1.5 rounded-xl text-xs xl:text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-300/50 dark:hover:bg-slate-700/50 transition active:scale-95 flex items-center gap-1.5 whitespace-nowrap';
+                }
+                const mBtn = document.getElementById('m-tab-' + id);
+                if (mBtn) {
+                    mBtn.className = (id === tabId)
+                        ? 'flex-1 py-2.5 px-1 rounded-2xl text-[11px] sm:text-xs font-bold bg-amber-500 text-slate-950 truncate'
+                        : 'flex-1 py-2.5 px-1 rounded-2xl text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 truncate';
+                }
+            });
+
+            if (tabId === 'vouchers') renderStaffVouchers();
+            if (tabId === 'orders') renderStaffOrders();
+            if (tabId === 'video') initStaffGuideVideoPreview();
+            if (tabId === 'chat') {
+                const badge = document.getElementById('chatBadge');
+                if (badge) badge.classList.add('hidden');
+                renderStaffChat();
+            }
+        }
+
+        function publishStaffCloudEvent(type, data) {
+            const packet = {
+                eventId: 'STF-EVT-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                origin: STAFF_SESSION_ID,
+                role: 'staff',
+                type: type,
+                data: data,
+                ts: Date.now()
+            };
+            processedCloudIds.add(packet.eventId);
+
+            try {
+                if (staffBcChannel) staffBcChannel.postMessage(packet);
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({ type: 'VK_STAFF_EVENT', packet: packet }, '*');
+                }
+            } catch (e) {}
+
+            fetch(CLOUD_SYNC_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(packet)
+            }).catch(() => {});
+        }
+
+        function handleIncomingStaffPacket(packet) {
+            if (!packet || typeof packet !== 'object') return;
+            if (packet.eventId) {
+                if (processedCloudIds.has(packet.eventId)) return;
+                processedCloudIds.add(packet.eventId);
+            }
+            if (packet.origin === STAFF_SESSION_ID) return;
+
+            if (packet.type === 'NEW_ORDER' && packet.data) {
+                loadStaffOrders();
+                if (!staffOrdersList.some(o => o.id === packet.data.id)) {
+                    staffOrdersList.unshift(packet.data);
+                    saveStaffOrders();
+                    renderStaffOrders();
+                }
+                showStaffToast('Đơn Hàng Mới: ' + packet.data.id, packet.data.service + ' • ' + packet.data.totalText);
+            } else if (packet.type === 'CUSTOMER_CANCEL_ORDER' && packet.data) {
+                loadStaffOrders();
+                const idx = staffOrdersList.findIndex(o => o.id === packet.data.orderId);
+                if (idx !== -1) {
+                    staffOrdersList[idx].status = 'CANCELLED';
+                    saveStaffOrders();
+                    renderStaffOrders();
+                }
+                showStaffToast('Khách đã hủy đơn ' + packet.data.orderId, 'Trạng thái đơn đã được cập nhật.');
+            } else if (packet.type === 'SYNC_CHAT' && Array.isArray(packet.data)) {
+                try { localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(packet.data)); } catch (e) {}
+                loadStaffChat();
+                const badge = document.getElementById('chatBadge');
+                if (badge) badge.classList.remove('hidden');
+            } else if (packet.type === 'MEET_STAFF' && packet.data) {
+                const p = packet.data;
+                if (p.requestId && p.requestId !== lastMeetStaffId) {
+                    lastMeetStaffId = p.requestId;
+                    showStaffToast('Khách nhắn tin hỗ trợ!', p.message);
+                }
+            } else if (packet.type === 'VOUCHER_SELECTED' && packet.data) {
+                showStaffToast('Khách vừa dùng Voucher ' + packet.data.code, packet.data.title + ' (' + packet.data.service + ')');
+            } else if (packet.type === 'CUSTOM_VOUCHERS_SYNC' && Array.isArray(packet.data)) {
+                customStaffVouchers = packet.data;
+                try { localStorage.setItem(CUSTOM_VOUCHERS_STORAGE_KEY, JSON.stringify(customStaffVouchers)); } catch (e) {}
+                renderStaffVouchers();
+            } else if (packet.type === 'DELETED_VOUCHERS_SYNC' && Array.isArray(packet.data)) {
+                deletedVoucherIds = new Set(packet.data);
+                try { localStorage.setItem(DELETED_VOUCHERS_STORAGE_KEY, JSON.stringify(Array.from(deletedVoucherIds))); } catch (e) {}
+                renderStaffVouchers();
+            } else if (packet.type === 'BW16_RELAY_ACK' && packet.data) {
+                const detailEl = document.getElementById('statBw16Detail');
+                if (detailEl) detailEl.textContent = 'Đã chuyển tiếp • IP: ' + (packet.data.ip || 'LAN');
+            }
+        }
+
+        function startStaffCloudSync() {
+            try {
+                if ('BroadcastChannel' in window) {
+                    staffBcChannel = new BroadcastChannel('vietking_orders_bc');
+                    staffBcChannel.onmessage = (ev) => handleIncomingStaffPacket(ev.data);
+                }
+            } catch (e) {}
+
+            try {
+                const es = new EventSource(CLOUD_SYNC_URL + '/sse?since=10s');
+                es.onmessage = (ev) => {
+                    try {
+                        const outer = JSON.parse(ev.data);
+                        if (outer && outer.message) {
+                            const inner = JSON.parse(outer.message);
+                            handleIncomingStaffPacket(inner);
+                        }
+                    } catch (e) {}
+                };
+            } catch (e) {}
+        }
+
+        // === BẢO TRÌ HỆ THỐNG ===
+        function updateMaintenanceButtonUI() {
+            const btn = document.getElementById('maintenanceToggleBtn');
+            const lbl = document.getElementById('maintenanceBtnLabel');
+            if (!btn || !lbl) return;
+            if (isMaintenanceOn) {
+                btn.className = 'px-3 py-2 rounded-2xl bg-rose-500 text-white border border-rose-400 text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap shadow-lg shadow-rose-500/30 transition active:scale-95';
+                lbl.textContent = 'Bảo Trì: BẬT';
+            } else {
+                btn.className = 'px-3 py-2 rounded-2xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap transition active:scale-95';
+                lbl.textContent = 'Bảo Trì: TẮT';
+            }
+        }
+
+        function toggleMaintenanceMode() {
+            isMaintenanceOn = !isMaintenanceOn;
+            const payload = { enabled: isMaintenanceOn, updatedAt: Date.now() };
+            try {
+                if (window.top) window.top.__VK_MAINTENANCE_STATE__ = payload;
+                localStorage.setItem(MAINTENANCE_STORAGE_KEY, JSON.stringify(payload));
+                if (linkedCustomerWin && !linkedCustomerWin.closed) {
+                    linkedCustomerWin.postMessage({ type: 'VK_DIRECT_MAINTENANCE', payload: payload }, '*');
+                }
+                if (window.opener && !window.opener.closed) {
+                    window.opener.postMessage({ type: 'VK_DIRECT_MAINTENANCE', payload: payload }, '*');
+                }
+            } catch (e) {}
+            updateMaintenanceButtonUI();
+            publishStaffCloudEvent('MAINTENANCE_MODE', payload);
+            showStaffToast(
+                isMaintenanceOn ? 'Đã BẬT Chế Độ Bảo Trì' : 'Đã TẮT Chế Độ Bảo Trì',
+                isMaintenanceOn ? 'Bản Khách và mạch BW16-Kit đã chuyển sang trạng thái bảo trì.' : 'Hệ thống đã hoạt động trở lại bình thường.'
+            );
+        }
+
+        function openLinkedCustomerApp() {
+            try {
+                linkedCustomerWin = window.open('index.html', 'VIETKING_CUSTOMER_WIN');
+                setTimeout(() => {
+                    if (linkedCustomerWin && !linkedCustomerWin.closed) {
+                        linkedCustomerWin.postMessage({
+                            type: 'VK_DIRECT_MAINTENANCE',
+                            payload: { enabled: isMaintenanceOn, updatedAt: Date.now() }
+                        }, '*');
+                        linkedCustomerWin.postMessage({
+                            type: 'VK_DIRECT_VOUCHERS',
+                            unlockedIds: Array.from(staffUnlockedVouchers)
+                        }, '*');
+                        try {
+                            const rawVid = localStorage.getItem(GUIDE_VIDEO_STORAGE_KEY);
+                            if (rawVid) {
+                                linkedCustomerWin.postMessage({
+                                    type: 'VK_DIRECT_GUIDE_VIDEO',
+                                    payload: JSON.parse(rawVid)
+                                }, '*');
+                            }
+                        } catch (err) {}
+                    }
+                }, 600);
+            } catch (e) {}
+        }
+
+        // === QUẢN LÝ UPLOAD & ĐỒNG BỘ VIDEO HƯỚNG DẪN SANG BẢN KHÁCH ===
+        function openStaffMediaDB() {
+            return new Promise((resolve, reject) => {
+                if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+                const req = indexedDB.open('VietKingMediaDB', 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains('videos')) {
+                        db.createObjectStore('videos');
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function saveStaffGuideBlobToDB(blob, fileName) {
+            try {
+                const db = await openStaffMediaDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction('videos', 'readwrite');
+                    tx.objectStore('videos').put({ blob: blob, name: fileName, updatedAt: Date.now() }, 'guide_mp4');
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (e) {}
+        }
+
+        async function loadStaffGuideBlobFromDB() {
+            try {
+                const db = await openStaffMediaDB();
+                return await new Promise((resolve) => {
+                    const tx = db.transaction('videos', 'readonly');
+                    const req = tx.objectStore('videos').get('guide_mp4');
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (e) { return null; }
+        }
+
+        function broadcastGuideVideoToCustomer(payload) {
+            try {
+                if (window.top) window.top.__VK_GUIDE_VIDEO__ = payload;
+                localStorage.setItem(GUIDE_VIDEO_STORAGE_KEY, JSON.stringify(payload));
+                if (linkedCustomerWin && !linkedCustomerWin.closed) {
+                    linkedCustomerWin.postMessage({ type: 'VK_DIRECT_GUIDE_VIDEO', payload: payload }, '*');
+                }
+                if (window.opener && !window.opener.closed) {
+                    window.opener.postMessage({ type: 'VK_DIRECT_GUIDE_VIDEO', payload: payload }, '*');
+                }
+            } catch (e) {}
+            publishStaffCloudEvent('GUIDE_VIDEO_SYNC', payload);
+        }
+
+        function updateStaffVideoPreviewUI(srcUrl, fileName) {
+            const vid = document.getElementById('staffGuidePreviewVideo');
+            const badge = document.getElementById('staffGuideVideoBadge');
+            if (vid && srcUrl) vid.src = srcUrl;
+            if (badge) {
+                badge.className = 'px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[11px] font-extrabold';
+                badge.textContent = 'Đang phát hành: ' + (fileName || 'Video MP4');
+            }
+        }
+
+        function convertGoogleDriveVideoLink(rawUrl) {
+            const match = rawUrl.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (match && match[1]) {
+                return `https://drive.google.com/uc?export=download&id=${match[1]}`;
+            }
+            return rawUrl;
+        }
+
+        async function handleStaffUploadGuideVideo(e) {
+            const file = e.target && e.target.files && e.target.files[0];
+            if (!file) return;
+
+            if (staffPreviewObjUrl) URL.revokeObjectURL(staffPreviewObjUrl);
+            staffPreviewObjUrl = URL.createObjectURL(file);
+            updateStaffVideoPreviewUI(staffPreviewObjUrl, file.name);
+            await saveStaffGuideBlobToDB(file, file.name);
+
+            if (file.size <= 3.8 * 1024 * 1024) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    broadcastGuideVideoToCustomer({
+                        name: file.name,
+                        url: reader.result,
+                        updatedAt: Date.now()
+                    });
+                    showStaffToast('Đã đồng bộ Video MP4!', `Khách hàng đã có thể xem "${file.name}" ngay lập tức.`);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                broadcastGuideVideoToCustomer({
+                    name: file.name,
+                    url: '',
+                    storedInDb: true,
+                    updatedAt: Date.now()
+                });
+                showStaffToast('Đã lưu Video vào hệ thống!', 'Bản Khách mở cùng trình duyệt/máy chủ sẽ tự lấy từ kho Media. Nếu khác thiết bị xa, hãy dán link URL ở ô bên dưới.');
+            }
+        }
+
+        function handleStaffSaveGuideVideoUrl(e) {
+            e.preventDefault();
+            const input = document.getElementById('staffGuideVideoUrlInput');
+            const rawUrl = input ? input.value.trim() : '';
+            if (!rawUrl) return;
+            const finalUrl = convertGoogleDriveVideoLink(rawUrl);
+            const payload = {
+                name: 'Huong dan dung VietKing.mp4',
+                url: finalUrl,
+                updatedAt: Date.now()
+            };
+            updateStaffVideoPreviewUI(finalUrl, payload.name);
+            broadcastGuideVideoToCustomer(payload);
+            showStaffToast('Đã phát hành link Video!', 'Tất cả máy khách kết nối sẽ tự động nhận được video hướng dẫn này.');
+        }
+
+        async function initStaffGuideVideoPreview() {
+            const savedBlobRec = await loadStaffGuideBlobFromDB();
+            if (savedBlobRec && savedBlobRec.blob) {
+                if (staffPreviewObjUrl) URL.revokeObjectURL(staffPreviewObjUrl);
+                staffPreviewObjUrl = URL.createObjectURL(savedBlobRec.blob);
+                updateStaffVideoPreviewUI(staffPreviewObjUrl, savedBlobRec.name);
+                return;
+            }
+            try {
+                const raw = localStorage.getItem(GUIDE_VIDEO_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.url) {
+                        updateStaffVideoPreviewUI(parsed.url, parsed.name);
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // === QUẢN LÝ ĐƠN HÀNG ===
+        function loadStaffOrders() {
+            try {
+                const raw = localStorage.getItem(ORDERS_STORAGE_KEY);
+                staffOrdersList = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(staffOrdersList)) staffOrdersList = [];
+            } catch (e) { staffOrdersList = []; }
+        }
+
+        function saveStaffOrders() {
+            try { localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(staffOrdersList)); } catch (e) {}
+        }
+
+        function decideOrder(orderId, status) {
+            loadStaffOrders();
+            const idx = staffOrdersList.findIndex(o => o.id === orderId);
+            if (idx !== -1) {
+                staffOrdersList[idx].status = status;
+                saveStaffOrders();
+                renderStaffOrders();
+            }
+            const dec = {
+                decisionId: 'DEC-' + Date.now(),
+                orderId: orderId,
+                status: status,
+                note: status === 'APPROVED' ? 'NV. Do Nam Phong đã duyệt đơn hàng của quý khách.' : 'Đơn hàng tạm thời bị từ chối bởi nhân viên.'
+            };
+            try {
+                const rawList = localStorage.getItem(ORDER_DECISIONS_KEY);
+                const list = rawList ? JSON.parse(rawList) : [];
+                list.unshift(dec);
+                localStorage.setItem(ORDER_DECISIONS_KEY, JSON.stringify(list.slice(0, 30)));
+            } catch (e) {}
+            publishStaffCloudEvent('ORDER_DECISION', dec);
+            showStaffToast(status === 'APPROVED' ? 'Đã duyệt đơn ' + orderId : 'Đã từ chối đơn ' + orderId, 'Đã gửi thông báo về máy khách hàng.');
+        }
+
+        function clearResolvedStaffOrders() {
+            loadStaffOrders();
+            staffOrdersList = staffOrdersList.filter(o => (o.status || 'PENDING') === 'PENDING');
+            saveStaffOrders();
+            renderStaffOrders();
+        }
+
+        function renderStaffOrders() {
+            loadStaffOrders();
+            const pendingCount = staffOrdersList.filter(o => (o.status || 'PENDING') === 'PENDING').length;
+            const approvedCount = staffOrdersList.filter(o => o.status === 'APPROVED').length;
+
+            const badge = document.getElementById('orderBadge');
+            const mBadge = document.getElementById('mOrderBadge');
+            const statTotal = document.getElementById('statTotalOrders');
+            const statApp = document.getElementById('statApprovedOrders');
+
+            if (badge) badge.textContent = pendingCount;
+            if (mBadge) mBadge.textContent = pendingCount;
+            if (statTotal) statTotal.textContent = staffOrdersList.length;
+            if (statApp) statApp.textContent = approvedCount;
+
+            const box = document.getElementById('staffOrdersContainer');
+            if (!box) return;
+
+            if (staffOrdersList.length === 0) {
+                box.innerHTML = `
+                    <div class="glass-card border border-slate-300/60 dark:border-slate-800 rounded-3xl p-10 text-center text-slate-500">
+                        <i class="fa-solid fa-inbox text-4xl mb-3 opacity-50"></i>
+                        <p class="font-bold text-sm">Chưa có đơn hàng nào từ khách hàng.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            box.innerHTML = staffOrdersList.map(ord => {
+                const st = ord.status || 'PENDING';
+                let statusPill = '<span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[11px] font-extrabold">Chờ duyệt</span>';
+                if (st === 'APPROVED') statusPill = '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[11px] font-extrabold">Đã duyệt</span>';
+                if (st === 'REJECTED') statusPill = '<span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[11px] font-extrabold">Từ chối</span>';
+                if (st === 'CANCELLED') statusPill = '<span class="px-2.5 py-0.5 rounded-full bg-slate-500/20 text-slate-400 text-[11px] font-extrabold">Khách hủy</span>';
+
+                return `
+                    <div class="glass-card border border-slate-300/70 dark:border-slate-800 rounded-3xl p-5 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-mono font-black text-xs text-amber-500">${escapeHTML(ord.id)}</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-white text-[10px] font-bold">${escapeHTML(ord.service)}</span>
+                                ${statusPill}
+                            </div>
+                            <div class="font-bold text-sm text-slate-900 dark:text-white">${escapeHTML(ord.detail)}</div>
+                            <div class="text-xs text-slate-500">Khách: ${escapeHTML(ord.customerName)} • SĐT: ${escapeHTML(ord.phone)} • ${escapeHTML(ord.time)}</div>
+                            ${ord.voucherCode ? `<div class="text-xs font-bold text-purple-400"><i class="fa-solid fa-ticket mr-1"></i>Voucher áp dụng: ${escapeHTML(ord.voucherCode)}</div>` : ''}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 justify-between md:justify-end">
+                            <div class="text-lg font-black text-emerald-500 mr-2">${escapeHTML(ord.totalText)}</div>
+                            ${st === 'PENDING' ? `
+                                <button onclick="decideOrder('${escapeHTML(ord.id)}', 'APPROVED')" class="px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition active:scale-95">Duyệt Đơn</button>
+                                <button onclick="decideOrder('${escapeHTML(ord.id)}', 'REJECTED')" class="px-4 py-2 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold text-xs transition active:scale-95">Từ Chối</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // === CHAT VỚI KHÁCH HÀNG ===
+        function loadStaffChat() {
+            try {
+                const raw = localStorage.getItem(CHAT_STORAGE_KEY);
+                staffChatList = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(staffChatList)) staffChatList = [];
+            } catch (e) { staffChatList = []; }
+            renderStaffChat();
+        }
+
+        function renderStaffChat() {
+            const box = document.getElementById('staffChatMessagesBox');
+            if (!box) return;
+            if (staffChatList.length === 0) {
+                box.innerHTML = `
+                    <div class="text-center py-12 text-slate-500">
+                        <i class="fa-solid fa-comments text-3xl mb-2 opacity-50"></i>
+                        <p class="text-sm font-bold">Chưa có tin nhắn nào từ khách hàng.</p>
+                    </div>
+                `;
+                return;
+            }
+            box.innerHTML = staffChatList.map(m => {
+                const isStaff = m.sender === 'staff';
+                return `
+                    <div class="flex ${isStaff ? 'justify-end' : 'justify-start'}">
+                        <div class="max-w-[85%] rounded-3xl px-4 py-3 text-sm leading-relaxed ${isStaff ? 'bg-emerald-500 text-slate-950 font-semibold rounded-br-md' : 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white rounded-bl-md'}">
+                            ${!isStaff ? '<div class="text-[10px] font-black text-amber-400 mb-0.5">Khách Hàng</div>' : ''}
+                            <div>${escapeHTML(m.text)}</div>
+                            <div class="text-[10px] opacity-60 mt-1 text-right">${escapeHTML(m.time || '')}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendStaffQuickReply(text) {
+            const input = document.getElementById('staffChatInput');
+            if (input) input.value = text;
+            sendStaffChatMessage();
+        }
+
+        function sendStaffChatMessage(e) {
+            if (e) e.preventDefault();
+            const input = document.getElementById('staffChatInput');
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+
+            loadStaffChat();
+            staffChatList.push({
+                id: 'STF-MSG-' + Date.now(),
+                sender: 'staff',
+                text: text,
+                time: getTimeNow()
+            });
+            try { localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(staffChatList)); } catch (e) {}
+            renderStaffChat();
+            publishStaffCloudEvent('SYNC_CHAT', staffChatList);
+        }
+
+        function clearStaffChatHistory() {
+            staffChatList = [];
+            try { localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify([])); } catch (e) {}
+            renderStaffChat();
+            publishStaffCloudEvent('SYNC_CHAT', []);
+        }
+
+        // === KHO VOUCHER: MỞ KHÓA / KHÓA LẠI CHO KHÁCH ===
+        function getAllAvailableStaffVouchers() {
+            const activeDefaults = STAFF_VOUCHER_CATALOG.filter(v => !deletedVoucherIds.has(v.id));
+            return [...customStaffVouchers, ...activeDefaults].filter(v => !deletedVoucherIds.has(v.id));
+        }
+
+        function loadDeletedStaffVouchers() {
+            try {
+                const raw = localStorage.getItem(DELETED_VOUCHERS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                deletedVoucherIds = new Set(Array.isArray(parsed) ? parsed : []);
+            } catch (e) { deletedVoucherIds = new Set(); }
+        }
+
+        function saveAndSyncDeletedVouchers() {
+            const arr = Array.from(deletedVoucherIds);
+            try { localStorage.setItem(DELETED_VOUCHERS_STORAGE_KEY, JSON.stringify(arr)); } catch (e) {}
+            try {
+                if (linkedCustomerWin && !linkedCustomerWin.closed) {
+                    linkedCustomerWin.postMessage({ type: 'VK_DIRECT_DELETED_VOUCHERS', deletedIds: arr }, '*');
+                }
+                if (window.opener && !window.opener.closed) {
+                    window.opener.postMessage({ type: 'VK_DIRECT_DELETED_VOUCHERS', deletedIds: arr }, '*');
+                }
+            } catch (e) {}
+            publishStaffCloudEvent('DELETED_VOUCHERS_SYNC', arr);
+        }
+
+        function loadCustomStaffVouchers() {
+            try {
+                const raw = localStorage.getItem(CUSTOM_VOUCHERS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                customStaffVouchers = Array.isArray(parsed) ? parsed : [];
+            } catch (e) { customStaffVouchers = []; }
+        }
+
+        function saveAndSyncCustomVouchers() {
+            try { localStorage.setItem(CUSTOM_VOUCHERS_STORAGE_KEY, JSON.stringify(customStaffVouchers)); } catch (e) {}
+            try {
+                if (linkedCustomerWin && !linkedCustomerWin.closed) {
+                    linkedCustomerWin.postMessage({ type: 'VK_DIRECT_CUSTOM_VOUCHERS', vouchers: customStaffVouchers }, '*');
+                }
+                if (window.opener && !window.opener.closed) {
+                    window.opener.postMessage({ type: 'VK_DIRECT_CUSTOM_VOUCHERS', vouchers: customStaffVouchers }, '*');
+                }
+            } catch (e) {}
+            publishStaffCloudEvent('CUSTOM_VOUCHERS_SYNC', customStaffVouchers);
+        }
+
+        function createCustomStaffVoucher(e) {
+            e.preventDefault();
+            const codeInput = document.getElementById('newVoucherCode');
+            const serviceSelect = document.getElementById('newVoucherService');
+            const typeSelect = document.getElementById('newVoucherType');
+            const valueInput = document.getElementById('newVoucherValue');
+            const titleInput = document.getElementById('newVoucherTitle');
+            const descInput = document.getElementById('newVoucherDesc');
+
+            const code = (codeInput?.value || '').trim().toUpperCase().replace(/\s+/g, '');
+            const service = serviceSelect?.value || 'Tất cả dịch vụ';
+            const discountType = typeSelect?.value === 'percent' ? 'percent' : 'fixed';
+            const discountValue = Math.max(1, Number(valueInput?.value || 0));
+            const title = (titleInput?.value || '').trim();
+            const desc = (descInput?.value || '').trim() || (discountType === 'percent'
+                ? `Voucher riêng do nhân viên tạo: Giảm ${discountValue}% cho ${service}.`
+                : `Voucher riêng do nhân viên tạo: Giảm ${discountValue.toLocaleString('vi-VN')}đ cho ${service}.`);
+
+            if (!code || !title || discountValue <= 0) return;
+
+            const newItem = {
+                id: 'VK-CUSTOM-' + Date.now(),
+                code: code,
+                service: service,
+                title: title,
+                desc: desc,
+                discountType: discountType,
+                discountValue: discountValue,
+                badge: discountType === 'percent' ? `Riêng • Giảm ${discountValue}%` : `Riêng • -${discountValue.toLocaleString('vi-VN')}đ`,
+                isCustom: true
+            };
+
+            customStaffVouchers.unshift(newItem);
+            deletedVoucherIds.delete(newItem.id);
+            staffUnlockedVouchers.add(newItem.id);
+            saveAndSyncDeletedVouchers();
+            saveAndSyncCustomVouchers();
+            broadcastUnlockedVouchers();
+
+            if (codeInput) codeInput.value = '';
+            if (valueInput) valueInput.value = '';
+            if (titleInput) titleInput.value = '';
+            if (descInput) descInput.value = '';
+
+            showStaffToast('Đã tạo Voucher ' + code, 'Voucher đã mở khóa và đồng bộ ngay tới Kho Voucher của khách hàng.');
+        }
+
+        function deleteAnyStaffVoucher(voucherId) {
+            if (!voucherId) return;
+            loadDeletedStaffVouchers();
+            loadCustomStaffVouchers();
+            deletedVoucherIds.add(voucherId);
+            customStaffVouchers = customStaffVouchers.filter(v => v.id !== voucherId);
+            staffUnlockedVouchers.delete(voucherId);
+            saveAndSyncDeletedVouchers();
+            saveAndSyncCustomVouchers();
+            broadcastUnlockedVouchers();
+            showStaffToast('Đã xóa Voucher', 'Voucher đã được gỡ khỏi hệ thống và đồng bộ sang Bản Khách.');
+        }
+
+        function restoreDefaultStaffVouchers() {
+            loadDeletedStaffVouchers();
+            deletedVoucherIds.clear();
+            saveAndSyncDeletedVouchers();
+            showStaffToast('Đã khôi phục mặc định', 'Tất cả voucher mặc định của VIETKING đã được khôi phục.');
+        }
+
+        function toggleSingleStaffVoucher(voucherId) {
+            if (!voucherId) return;
+            if (staffUnlockedVouchers.has(voucherId)) {
+                staffUnlockedVouchers.delete(voucherId);
+            } else {
+                staffUnlockedVouchers.add(voucherId);
+            }
+            broadcastUnlockedVouchers();
+        }
+
+        function setAllStaffVouchers(unlockAll) {
+            const allVouchers = getAllAvailableStaffVouchers();
+            if (unlockAll) {
+                staffUnlockedVouchers = new Set(allVouchers.map(v => v.id));
+                showStaffToast('Đã mở khóa tất cả Voucher', 'Khách hàng có thể sử dụng toàn bộ voucher hiện có.');
+            } else {
+                staffUnlockedVouchers = new Set();
+                showStaffToast('Đã khóa tất cả Voucher', 'Tạm khóa toàn bộ voucher trên Bản Khách.');
+            }
+            broadcastUnlockedVouchers();
+        }
+
+        function broadcastUnlockedVouchers() {
+            const arr = Array.from(staffUnlockedVouchers);
+            try {
+                if (window.top) window.top.__VK_UNLOCKED_VOUCHERS__ = arr;
+                localStorage.setItem(VOUCHER_UNLOCK_STORAGE_KEY, JSON.stringify(arr));
+                if (linkedCustomerWin && !linkedCustomerWin.closed) {
+                    linkedCustomerWin.postMessage({ type: 'VK_DIRECT_VOUCHERS', unlockedIds: arr }, '*');
+                }
+                if (window.opener && !window.opener.closed) {
+                    window.opener.postMessage({ type: 'VK_DIRECT_VOUCHERS', unlockedIds: arr }, '*');
+                }
+            } catch (e) {}
+            renderStaffVouchers();
+            publishStaffCloudEvent('VOUCHER_UNLOCK_SYNC', { unlockedIds: arr });
+        }
+
+        function renderStaffVouchers() {
+            const allVouchers = getAllAvailableStaffVouchers();
+            const unlockedCount = allVouchers.filter(v => staffUnlockedVouchers.has(v.id)).length;
+            const badge = document.getElementById('staffVoucherBadge');
+            const statUnlock = document.getElementById('statUnlockedVouchers');
+            if (badge) badge.textContent = `${unlockedCount}/${allVouchers.length}`;
+            if (statUnlock) statUnlock.textContent = `${unlockedCount} / ${allVouchers.length}`;
+
+            const grid = document.getElementById('staffVoucherGrid');
+            if (!grid) return;
+
+            if (allVouchers.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full glass-card border border-purple-500/35 rounded-3xl p-10 text-center space-y-4">
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-purple-500/15 text-purple-400 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-ticket"></i>
+                        </div>
+                        <div>
+                            <p class="font-black text-base text-slate-900 dark:text-white">Danh sách voucher hiện đang trống</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Bạn có thể tạo voucher mới ở khung phía trên hoặc khôi phục lại bộ mặc định.</p>
+                        </div>
+                        <button type="button" onclick="restoreDefaultStaffVouchers()" class="px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs transition active:scale-95">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Khôi phục voucher mặc định
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = allVouchers.map(v => {
+                const isOpen = staffUnlockedVouchers.has(v.id);
+                const originTag = v.isCustom ? 'Tạo riêng' : 'Mặc định';
+                return `
+                    <div class="glass-card border ${isOpen ? 'border-emerald-500/50' : 'border-slate-300/70 dark:border-slate-800'} rounded-3xl p-5 shadow-lg flex flex-col justify-between gap-4">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-400 text-[10px] font-extrabold uppercase">${escapeHTML(v.service)}</span>
+                                    <span class="px-2 py-0.5 rounded-full ${isOpen ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-500/20 text-slate-400'} text-[10px] font-extrabold">${isOpen ? 'Đang mở' : 'Đang khóa'} • ${originTag}</span>
+                                </div>
+                                <button type="button" onclick="deleteAnyStaffVoucher('${escapeHTML(v.id)}')" class="px-3 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-[11px] font-extrabold transition active:scale-95">
+                                    <i class="fa-solid fa-trash mr-1"></i>Xóa
+                                </button>
+                            </div>
+                            <div class="font-black text-base text-slate-900 dark:text-white">${escapeHTML(v.title)}</div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHTML(v.desc)}</p>
+                            <div class="font-mono text-xs font-bold text-amber-500 pt-1">Mã: ${escapeHTML(v.code)}</div>
+                        </div>
+                        <button type="button" onclick="toggleSingleStaffVoucher('${escapeHTML(v.id)}')" class="w-full py-2.5 rounded-2xl ${isOpen ? 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/40' : 'bg-emerald-500 hover:bg-emerald-600 text-slate-950'} font-extrabold text-xs transition active:scale-95">
+                            ${isOpen ? '<i class="fa-solid fa-lock mr-1"></i>Khóa Voucher Này' : '<i class="fa-solid fa-lock-open mr-1"></i>Mở Khóa Cho Khách'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function initStaffPortal() {
+            loadDeletedStaffVouchers();
+            loadCustomStaffVouchers();
+            try {
+                const rawUnlock = localStorage.getItem(VOUCHER_UNLOCK_STORAGE_KEY);
+                if (rawUnlock) {
+                    const arr = JSON.parse(rawUnlock);
+                    if (Array.isArray(arr)) staffUnlockedVouchers = new Set(arr);
+                }
+            } catch (e) {}
+
+            try {
+                const rawMaint = localStorage.getItem(MAINTENANCE_STORAGE_KEY);
+                if (rawMaint) {
+                    isMaintenanceOn = !!JSON.parse(rawMaint).enabled;
+                }
+            } catch (e) {}
+
+            updateMaintenanceButtonUI();
+            loadStaffOrders();
+            renderStaffOrders();
+            loadStaffChat();
+            renderStaffVouchers();
+            startStaffCloudSync();
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === ORDERS_STORAGE_KEY) renderStaffOrders();
+            if (e.key === CHAT_STORAGE_KEY) {
+                loadStaffChat();
+                const badge = document.getElementById('chatBadge');
+                if (badge) badge.classList.remove('hidden');
+            }
+            if (e.key === CUSTOM_VOUCHERS_STORAGE_KEY) {
+                loadCustomStaffVouchers();
+                renderStaffVouchers();
+            }
+            if (e.key === DELETED_VOUCHERS_STORAGE_KEY) {
+                loadDeletedStaffVouchers();
+                renderStaffVouchers();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', initStaffPortal);
+    </script>
+</body>
+</html>
