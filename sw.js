@@ -1,4 +1,3 @@
-này dán vô đâu 
 const CACHE_NAME = 'vietking-pwa-v2';
 const URLS_TO_CACHE = ['./', './index.html', './manifest.json'];
 
