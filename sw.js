@@ -1,5 +1,5 @@
-// Service Worker tối giản giúp ứng dụng đạt chuẩn PWA của PWABuilder
-const CACHE_NAME = 'vietking-pwa-v1';
+này dán vô đâu 
+const CACHE_NAME = 'vietking-pwa-v2';
 const URLS_TO_CACHE = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -10,12 +10,21 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-    event.waitUntil(self.clients.claim());
+    event.waitUntil(
+        caches.keys().then((keys) =>
+            Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+        ).then(() => self.clients.claim())
+    );
 });
 
 self.addEventListener('fetch', (event) => {
-    // Ưu tiên mạng để luôn đồng bộ đơn hàng, chat và OTA mới nhất
+    if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) {
+        return;
+    }
     event.respondWith(
-        fetch(event.request).catch(() => caches.match(event.request))
+        fetch(event.request).catch(async () => {
+            const cached = await caches.match(event.request);
+            return cached || new Response('Offline', { status: 503, statusText: 'Offline' });
+        })
     );
 });
