@@ -560,12 +560,12 @@
                     window.parent.postMessage({ type: 'VK_STAFF_EVENT', packet: packet }, '*');
                 }
             } catch (e) {}
-
-            fetch(CLOUD_SYNC_URL, {
-                method: 'POST',
-               headers: { 'Content-Type': 'text/plain' },
-                body: JSON.stringify(packet)
-            }).catch(() => {});
+fetch(CLOUD_SYNC_URL, {
+       method: 'POST',
+       mode: 'no-cors',
+       headers: { 'Content-Type': 'text/plain' },
+       body: JSON.stringify(packet)
+   }).catch(() => {});
         }
 
         function handleIncomingStaffPacket(packet) {
