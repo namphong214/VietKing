@@ -3504,6 +3504,7 @@
             calcShipping();
             syncMaintenanceFromStorage();
             startCustomerCloudSync();
+            checkOtaUpdateFromBW16();
             // Tự động kiểm tra bản cập nhật trực tiếp từ mạch BW16-Kit nếu đã biết I
             setInterval(() => {
                 if (document.hidden) return;
